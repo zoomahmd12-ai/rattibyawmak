@@ -1,247 +1,591 @@
-name: APK
-on: [push, workflow_dispatch]
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/rattib.yml']
+permissions:
+  contents: write
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          base64 -d <<'END' | tar xz
-          H4sIAAAAAAAAA+w8XXPbRpJ+1q+YsJI1kNAIPyTKkWJ7KYryaiOLOpHO7V4upYKIIQULBLgAKEuX
-          1UP8lazrXq7qHq/q6iqViuNN4vUlu3vJL6Fe75dcd88MMABJSc7G3t06oUomMJjp6env7hk44nHs
-          +v3I6oe24/FLL+MqwVWbn6dfuPK/pWpl/lJ5oVouLVQW58u1S6VyZWFx8RIrvRRsctcoiu2QsUth
-          EMSn9Tvr/d/pNfRGfde/Zft2nw+4H7OPWMiHQeTGQejyCB77QdD3uGEus4F9wP0GdAptD5+FyGwR
-          hK0gjLGVHbPjOYcPue9wv3u0zaPAG8Vu8KOmIGBI+K0wuMO7seXbA86usUJog9TuXjmy7w7s/cKc
-          63e9kcPZ5SV7OLw899em6d/TtTtyPedlKv+ls/W/Ui7l9b9ULV3o/6u4hP6DEs4x5jrscjcYWLbv
-          hIHrWKBMntu1UXsvswMeRnDDLl+1FqzKZYYvj1jP9iIuhwZh37rD493QBoDWfhB7rq9gaePL1jtW
-          ZT4L4PhCZ/9KF3Dh7Zc9B+r44sLCTP3H+6z+l6rzoP8LLxsxvP6f6z/y/2X7gLPs/8LiRPxXqyxc
-          2P9XcSX2/1Trv3wOA388J2/Jl2CkFg3tLhdARcB2GV7A09D1eNvZZ9V5eHZ4zx55cSPwe24f0NCm
-          XXcygyE6dH0cV6ktM2Ban8cCyrJyLo0AgsBy8riJ0SL4mxIil8zcGiJsXHEUjMIub0AzTLfrem58
-          xH5pH9jvi+HW+83t9nprc6e8qOY7T1+aSxAnnerOwaBDECB6vVxeRIT+Nnwe6n8Udl+qD3hx+18u
-          VxYv7P+ruBT/B6DTL0sIzs//xfkqtkP8P79wwf9XcWX4fwcM2ksQghfX/8oihAQX/H8F1yT/wU3+
-          xDLw4vyvLixULvj/Kq7p/BcR108lBi/O/4VS9cL/v5LrVP7fgkZr/y9e9un5X7VcrlaU/68tlivA
-          /1qlVrvI/17FBSnavt3nLM2z5tzBMAhjpuWB1pv5xm7gx9yPrXX6yb/1eWzdDt188zAMDlyHh1Zb
-          bjqpDpRYRpBF/bLd2mztYqk/PzaIJpE4cPld6334J//irutAqjUb65BHViPwgrAd2zHfcKOJ6fqh
-          Pdxzu5HVORpCgtrlMzs4oX3X3vW4dTO0HRegr8qGs0dsu5Dr8ln9aXUA9ABSzfw7tzuyYn4YW214
-          ASBgFWtBOLAn1oEdR7HrWbc3gq49OYkXiFTb2pA3YpsmVP3QIlixO+ApMamJYOK0c3Ndz44ihqaC
-          LbF6N3YRYcOkKoAHPVzfjdkB6Fi0xNpxEPJ8+25wuMQ2XJ/b4YZ9FIzifIduMPLjJdaBBRO3GbR6
-          bA9S6V/AOjweGhtBMAS5AqYjHuLJME3ZM3a7+9A5IMECJLdHvo8Uh7w8OOBhCDLJeiOfhSMf8Rbz
-          OcFdH3ek9qxhEMWr3LOPuGPEe25UZGUwW2JzitHAvYExWGKgCyZuTr1RqjhL+E/B6hFTDGPA3mY1
-          GPIGq8wX2QB+4WkORmfmD/xGyGHhxu4SWxnhym4IMjIWjXB9aQdTtMJ0RFLCS7ThgqHvAN8NRjGu
-          EwW81TMKiR7CazeiskW90Wi22zuNVn273dzZaDXqnfXWZkGAcnvMWKHaoKxuWO3V93bWNzvs+jVW
-          rZpiHst2nKmwt1rtzs5mq7O+ti7AtiXckP9mxKN4K+kaGQJSHKC6OfUwtEGCgM7Y/3iSTNs8Gg04
-          8UoRRjUtMxJpukNFw9+ou8edkSeppFhqoFiY08Bv2aMoC1224NCQD6B7w/a8XTCd0Wwo2xOrRBy9
-          2AhJVIpsCOqCK323HYdgDa8XWZ/eUCPOftZKYFYpgKqnlBZkHPTs7re510sReCEJYK9dYyCxIY9H
-          oZ9IljcAscLC21EU80Gbhwdulxs547G0RDbBQkuRCqUHI70B6uiW9ANAvHDETWtgDzeDeHPkebho
-          6rJhR/F7PqigAm24oFzH0PVw5agVyr5uTLYJNPHGko5pZA0t7rixYVrDUbzmBaCDBTAphSLzLPh1
-          45HDQdrEGzPTy++LXoHfn+hGW1aGEkqyaXuAIyp9QdqafuA58Fw6XFtrXm2sXW3CeOCpoWzRwPVj
-          +X4Feqxezb333P6e6rC40izVa7kOjh3uy/elWnm+tJZ73w8592WHcnOxvtDQOqCsOEPjIDFWxgF7
-          EygnKqHgmtxoCIbuFgeJRE/F/QiMuZmD4IMh3gIZRRu7xLZsN5QiXESw16UQIjLAQZiEXE8HnQg8
-          GwitzcEVO63eqi3IKXtDX2AdQY5IqDx0MWKUafVcL+ahYHvPDaMYRbQw/uLkwfi78fOTT0/uFUBC
-          6I0uIRHNBcusldh1wuhYWiGUF9IVHyH5MMJkvgQdB3CrD+VexMVsJx+Pvxo/L2CXmdhaQ28Uweoi
-          o2yaH5Q+zIB6i12tzZdKUoyQoprH0ahnYBG9yGzilE70RMnpPATgTmKIJkMZCrm44wTWIYCwY3bl
-          XMwgdCjAyPizrFM7BJ9WrZVKRYD9Bt2RkxOP6N7S5UV79pAbXYy4pO3DWGkUyYcoDoN9Tg+MjM41
-          lg+mDKl8yh1iKR6gCZiw3m4Q+jzcJqgwHGRczGCm6psQTUwn7RtAatOzAWPKpkJGx75rh04G+Sn4
-          6uGLMM4ZfPGgix+TIct1RtfaAf+4Qf3QpfRDoD7aEI1qRVap6KgRBbbA8YLSEeI1wBx/5+Vv+iy6
-          Q4yFfhrDJxnDZJAQP1t2aA8i40q5yK5UkgWAnA9v2WHf9QVhATY71umDcmLEGNwJGxC5/wLEIarD
-          iPJir8hS6kELwh/aIceYTscCXgGaSE0V6U2hpBTKeJnu2jAVUgp+lpEkODArGNhr1Q0h8BO0R7BW
-          p/mrzs7q+nazgb5uZ7uzkadpiciH1FR3AEsg/aJ01Em1O4pj8GUasTKUIdtdZL2+TqreEgOrcOU6
-          u+27ZAlWJJBTaONGdc9r2EPUBTphkSFXeb6Xo1avj8GFSobqvgsKHoRMGMVJycwmLkY2lbLA3Iw4
-          xJulw4WFNbpQrXRhJvEke6vo3vIbHgRSOJ77ZOR7hoiqFOkgp5OBMa4ebZ0u07tnMQJ4uFAxzxDq
-          NKASdlTSFSY6VcXPo97LeY29KjS0ojRWPlcrKGkeDZ6Q2436r1u3c5IrbTxZRMpuiR7tbhh43gwd
-          ynFzwtbmG6xWuj6r09raWWl1Oq1bRebKYJWYDfHIWnW1WlXBQlHEKPVKrdxM2zB8kTYJrHG05gos
-          KbME0YV4UL5LOAsmgZqO00Bhz70Tupj75LJfo+CwW3CxI7ggjJNJL8S94c/xxofZr7mRZw/c7pXR
-          wPZ+MwrtAoYWYvgqBdHpPKCP/anTNOFiM+eaAZHsZGH8fPz05N/GT9jJYwhZHp7ch7HVCthIjBzB
-          Xcl6A1pBeWutNtfqtzc6QPaNVQ3S64jeP/uvEzUASrkKUDC+pMySJbGpHjmI6CZZIGgBdCAHR/Hi
-          /EKpuqYzcHFRRLGZFWDE9Uf4+2L8JaOHr+Dfx+MvEYd5iUMRYZtY9MBygJAyvLMazc1OczsFR1iC
-          f7sqSXCegRSfoLgQPjDtPE6Lak5jlVrOggHG8AwqS6XSwrK5lGYQO0U61UrNaqWSxPGmykBmhrFB
-          2LS7e4kuIsxohIxK4tpr+bhW6xrkexIBtQ6hiLlnW6ucIaoIw0OR0QgMa0WEutIezX5tSiKJoApN
-          MsxsTYlgKKVB0TA1LMkT4ErkWEprCHIyE6VAa/WFd5IUSHS4UtYpJ1xaMgiUQPQqX+1p3fyZUYXy
-          moqk5wsskrWTRJwJfG9gJJmI+YIzIFWVMfRPc3MlDDeAzj30IPqoWBGeRDdphi7nDF+YlkjEgWMf
-          qaQuletlmZziK+qCiQXFOFqC57kosqAcbsxhhvSFEXlBDMFUDwIgU2SBng0hDgLKmJ6vxs9AIR6Q
-          2REGFLS/UutpFD9DtZcnw7zK1STOqyVirUcXUxg7Rc6F9aoAgNPIipNIn181M54BNX38lMkU8zmY
-          1x+W2OsfIU0oszpm42+h8XuwuiefyvY3RPuzk3tAjXvCBC+ALSSdyxvtk49FJwAKAhlZd23IJo51
-          qy2NFzIjtVPwDOGnJu8YDUWeFWjqf4iWSGTQHyn3RJN4VmQeM5gxwsrLLvdovlpi7Gf4HjPJYX+u
-          8NA1LsBaEsaaE9l+KnWI0aH+rFWJFFAN5L5LrAyw+oQoFPYLur1yAp/T62AYS4gFxy/QLCCkMywb
-          jpptyO7ucZ8ZODFSrYIxPnZdW1spLZZU12VWxhfE0GVWTTu902zMp52EZbyeD8muNhsQg2dDssY7
-          9UW9jRj/Aa2MFt4tmB9mqN2d7e0QYrWqxwipk1RmGUSAvYtpcuHk4fgLhlLIMPABkXwETyDSfzp5
-          XEiNv+AEpCkmUxIkqy+6SF1h6gllWBk4lDwjpXzhf//j35kEXQBmvQUwCLW8QCZJKvyoddCWANq2
-          Ge7UiwLcLEisBFUotbHDEdV69aFFpmUw11h4vvxFpqBoNcq9jB8XKQwZFWlTpNumzNVUMbMMDHBG
-          XI+mt4rWJfazn7HXSMjhJiPlUSyKwWiKxZqKKo8tjJ+Mn40/U0br4cknwOEvCyjNAdZUaXCRRmKJ
-          ZjBwYwPVVkMsQQJmqCRI5CfKoApsHX+DIWh+XlWje3ryUMSlT08eobSN/6CjBFp7OkpEq0qOWIRP
-          RVv5UzDEz8CePigIraoszteqSa0V56MKNMIuskADn4cEqH87/nomFDJzYtPBCGbgfJw39I/QMyoz
-          H3mcD6fZeZFSSzTeYuPPx3+C0R+TFxHWmbI1tZTEbcvcXc2eAZNxYsLdLOX8DQIcQrKvWlCUMwV7
-          skL4CvAApVJl98mNHJmlH5+JCdFjKU8QDRHRNB0TevcXoaKEcfwEKPIJA7yeyBhG5VGIG+YMPOPM
-          ESE72t8KcWtnKuCvIEHAZBJ49x0I5Bfj5wx0EiQzB0Yl1Z4dDuqxLF2JTRyrOwqxroU14VuQjrvA
-          YTCUNTybUWSLRVaIbExwxSqSeeAPiPvd+Adq/jJxlp3ABoEdAPc6VBekmQrjb0/uA6LPpV6O/0yk
-          uAeBDMD5lhT1d9kwRsDZaG7e7PxiZ6O1edO0MNMxMsWAHJVhlofjr5ECOMv3YBgeqIdvhDxmqIEn
-          P+Jkx1ocZTDU2QSrLksszX+43Wx3dtZvbra2mzsr9Q5kkL/eaW111m+t/5PY14TsP3StoR1GkP/L
-          ExVLr8sbPIVeUJHeVLw/R4YB9s8ETSfI/KIo17e2MvuuO+1mp7O+ebNNMt08jEM7HdP8VWe7TkO2
-          6o336jebWJxNENfRTjcrhAVC1xbF76ZnNq4LBYpsMFXeKToi4ZDqDWRNHauctCeVFDo/YiiRW9CJ
-          h6uu7QV9KUwfsZ0i2wvJkmH3nrEXqo0VaKL4eyD3IsRWe5GJjUYhQAkCiWqlWy4YtDRB/RPZTd2t
-          6wPxMKWALpUkZcM4VyhuQXn/usfDWGBs0fY5DyUoHOPGWCSSJgCU4qEm9uP/LFAnCgm40ihs2cLP
-          Zd0DvqJk5muw0/9DBgKIsYNkICwANy5OhqSBr/AmIkiGxUIQXC7NZk6qZYpMiR9bYrfSAwU638HB
-          ec4SS1tu6DTt/QTF0xcoiOYrrZVSJjKix5LiFW2eYxSY1uQxMOslgdnpeX2sFJp2uYaub9gTm/oR
-          95Lt1jZ08RNxkBGki1sK9hD3Nq+JwXXxKOVdbdpvW4IKVkT1yJ1IANuBt0MsUu2ge4buwEwqNsRt
-          7glyGYADtPamhKpUHBFfVc+Q+z2xYy3MP5nYQir9wPcberCIGREIWCFRhnROnEUQSxA8iVTG3xfS
-          SoBMwwQtZSJTSCI89CRPx38AtXk8fk5Pz9CDUBUg6QUmH5TjKdhOuP1vaH0k7D5J6Y0kzdkXqJYm
-          cIKhf8QxJx8zAzBM4ktTQ7NLe1tZLMF+PydvJvB8Aq75ITho8fQDYswA9Qcn9ydQ6WZQwXMFvTDA
-          kxYD+xAgZ/pGou9ipVTUB8SYEhs07C2WHeGIEbWSiQeQyvPzpURkMRdamdiTggxY7TmJ/U56zlln
-          LVjezW1KqU2GZAf59ViEXgAYgtokW9u1pu78kF8QXUWWg+K6PAUcNB8X5DGsrKztZuLidJEoI4/A
-          NRCbZTGlgB6FCHdsqjssB04ZPf4c2Pc7ZiipY+PPTj5lSthMggSMIDjEkAQKlRBG4dlaBiLzTJbV
-          NXkmfMFNYJ395B7o32xnNJ31x1MUEvBJBdoeEcINPDW0EhxON3fJ5sXJJ5jIPxh/TXjeR40T0bZK
-          5/Oag1uSBJtTkcVz1IkLSjc9JyPe70I6mkcW8ZuiqSf3SeeeA0+eoHkCwo2/gebH1HhNqxNi3eHe
-          +M+6EtM3inguItFgIRZPIORC/i2ooPczWOgzaqoVE0P4e7IRj6i5pJp/L17B33/Ri3IK4jkF5upF
-          Rb34Boj0ePwtNVZV41dANRRNbJxPEd4NDglhQhyPTeGJD9TJ09nmqMq2zgMjayTuKhPEIoimHFWr
-          RufDylSN0f2HPH6G6Kmu5w9+qOTvOWnFsKBlnkkOn6TXaUQ0a1Mz2SvsaWk2jtrkfTsTNYH+YsIC
-          PND3n88bYsnO0lEBDdFZwVD0stxZB+8rYAR+pqfH/X68J6th+3h2smIyA0h3hUl7jTZZ2WZBAGH4
-          QUPPDuYwvC2bmRkDqWM39JjMSAIOKingqU29YsVUfQTLIyhgEzO7vRXP9vcBANV9QKkeMRkQANnF
-          4H0YvC/vuwUs78ZTCZTiC8QXlSLMsIlAqhyFKm8lIgu+pyxog0STUzh4Vo/IOwnwLrwjhZk8OJZC
-          xXh3NGj14GUZJN/TDowdZ3f0dNCOHWNtIn/mK6VVOkQv12R4ZHteutEx5ayb2qZV/SlEg0GTJe/g
-          Rq7qHWSq3gkUpK44LqYMryL2b3/L6K5ipo5dzYtHOfeSqVNCZmd9LTcrAsdOSslxCnzORF9q7mkv
-          KgQDpBBrx9CB6pLIHHiEVk5nQYcCFfIIxC8tPzF0tomlw+DrUrYMCVmUoBAJAopZlGMfNcHymWLl
-          4nTzRC2pMBU6Vbn1YWm9O+cewbLdp/oYONIJWAKCG20GcXMwxMP05rmSyrTEtCRmJSuKRYQ/CSt6
-          i0cRJPZygjuB63cUywrjf2V4bmGaIXyK66AYm2ymXofBS0lYJnX82/i6/eI66zr1+69GEPKX/v1X
-          pVQuTfn+6+L//3gl14/8/gsaz/rIauKFHLDNB0HMMV6b/P7rzVO+O5L/38jAjvegcQ58sM3Et0dt
-          L4gNOgwii4lUydPuyUGk+S2FSNly1Rx9xrM3+JEf8kg86FOc7hKjk3iHMkumD3JwBxV3ltt7dsid
-          rZD3eMj9Lo9EDFMSp/dDhiU8Sn1hwDDZioZW3L0pmZTpGQe0cZHfphCdDpI9CvmNgsfIw00ClRss
-          1VpJfTpAGx1TeqoNkHL1atJXeMmks9joxeHXmdjUEU/iKI4oOSCJ5Q7SzEqiVja0ASy+EV8DETbK
-          V+GmYuGDDwum+p6IDrvrzt+2RFhomNlSBUbGNoLS4mI3icxwFa8F1p4dURxiqpB4n1iUhpXlyqIa
-          EiSFhuSwO5W/pxfHdabpi0nX6WXCyAwvqWSNpX9uZKQXt+liEPckiATyrgSBx21fI+dddXpBpXtz
-          asV3M5/64DOmgAYCxWCo1ftHzvfFqV5IWcqmnhSmxY2JwxEYI2f4Q3mffrwCIVQn9pvVqQqsITrs
-          3Wu0Oj22JJlyxMGLzBvJhLffxuMFWKC5B5n109w+G6TyWPh58n/sXQlUU0f3x08LahVqFQWtNUTU
-          ICEkkLAJVEREKiAiaEEFHkkk0ZCEJMjmDi5g3VC0Wpe6K7jjggsuWMWqdV9Q3Kq4gPuCoqD8Z3nv
-          5QWCtt+x/s93ju8cJXmz35m5c++d372BElIGNCSyOMiEsLZkJwVn3IWtL9RNTD4sCrV0yv+FgvbV
-          Jzua83oOMcxVrUCGwyDIxHQq6K9AQO83SBUDNyVnF56zKx/imnSq3qpE5AHBwFEp46gNauC25OzK
-          EwlE7gal9MCtVFAmUqWUBgCdFd389cahl8By1CQqgJ4Equs/fDjkMIiwBLoS5Aic4OKHVeoIBfYV
-          0ZKuHzy+wfyT0+GnVollyJkELhe+u8iVp7c4ajjJHizcN7v6hEhmYG/hBTzHGRQWObkDHZnPc3cT
-          gTad3FjdWRJ9vgRoAXPj84QifS6hq7MLzKUnGKosAaraPHeBCKRp5UpOnB0qASQQ8oUT+BvHoLMU
-          FXNy5gmd3cFYQFbsse5i2AUNoR9JbykE8Ws54HRSOnHEKi0HjBPXrrCDGBMt+Au2kCNLINITTwoh
-          NgTMBP8xSugNvNIEZLRJQCVBZzQEPoXAEJyE+CO9o0Feb8Ck7GAhBy8qBTtkocsTgRMoBhaEA1pK
-          ZI3SBHqWZBxCoTMyT/To4DhQX0E+OM2ot9BRCXccDAiNERGAfA8/ovd1R09ooV0UEowjgGUEsG/g
-          CxGLyoLayWJ0CS2KoyXjaDgOfJ6bs7PhOaAg3V3r+GqhoTvgUgI3HljS3LreY/pcoAUqtQDoaPoa
-          qLe7SrYz67WHJNNq7LjksYAbn1SyG5r9mNkYFe8CDVPmQLoS2DlX2Dk7vX5Le6RxDN3ZwL6FAMQw
-          ElPGPISQVaE+f0KsCTEpKDN51/PXi03UQgAneXrgEwkZp+iVEU9oRsJLLiRbxZKyUhoLyEdAB2bJ
-          wQkFBECpRiwNUELcErZsJSp1clB5/RQ71OKQ+GEk9p9hLccOQQYezLjTJEtjMuG/7RtIQxrhNRpU
-          0ZHoSFOVyzD/gG2FrLoU0N02jap6DKUIo3jFgBwNlmdespHYV1IA0neYPNHl5DFOFSHRjfpR0cIY
-          OBaRFWOMUSQ5gaHMjNw9mPdqjCRDfGMsZZ/Ug+8IfNISYCiMYhK6mAENCbAauGQ+xmUgQs0YB5xB
-          oxP5BXAqvK5AJcybmw8SwbNBGtQZqATTQAP9+0EKH38hsH8V/gJvfKDYSlaSJJMrpHA9e1JyLjRH
-          6rB9J42sB46GXL12LNJsC1PsoakcJsIvYKagER0tZcjIcGq8vb0BeB6keyMRDFNBB30+QU6JcUrr
-          uFQh1B/KLIqLfHgODDxf0VUy0Kykkl4ppKssNulzkMaANy1pDeNhl4s0lg0aslw3zIDdSEcBje/D
-          AhFiGOSlOJPlGNvn9Qsw5BiMMa8v+rH0TI+0nxpdHPhazgC8rGKAlw2spVAb84Y0piYA0cgBaWmA
-          Tmx0MQeETJYtfKPHcbBKdqGLQsQzSJCp3l5mUBmqZgOGwmIbobFCY/ToWFSKMmPWF5wpoKZ+IJT7
-          A1UrnYDhxwYSuaH5lw+vlpgvSHI1iA5NMzK2NRgj6sGyVcJ9aJABbAY+yoUNpekgaz6gQFEehSst
-          2oPLMazYdShITgSgX0nu5SmA5piKRpqTfqA5Ek5KNcdojNkwAmLXHyENSKhXGEG6jREFDY9F3uqi
-          q2SjHa4ztPr5DbpHQcD1ZzFqEO9j8kIJ7WbEI6CKrgMaujNjecdj6qB7VGhLzr+cWWdMtK3XKDsh
-          Lb/ImEJBDfXmEMjVIHfAbq8SykBDIIiK3joDs+qxOLQFBfr7hUiVENWDYW9w3fbSqAiJmAAKvxjX
-          iSQaiIkD331gDwxiUUDrtg9GxOBWGYA4pIcjqw23Tjt9An38o8NDevuE+UX7hoeG+gWHsQCJjWQK
-          CAoKD/PpFehHWUmIeNrwYxAwA3WtgWgZiLfrox4ZD8DiyXIWwBOUiOeJCeVAEsvllwyGherW6g0f
-          iOmpUUyIevSjkYRi5ACjpx0Mo2PQMaNEMRgvC3YGEhi276tQiUcaDJOnfx+gHK5CxxjsFqhZLUeq
-          O3mM4UqUEh+FQpU0GJ7EARKFIcl4oWG+0YN9+vmFh8BFhWsg150WiKzMNWd8OTUwL8EqnXy4/IPB
-          TNCdGLwQY+b1lRFKJUQlxNJAWZorIAQnl2Wkal5AUEj/0DCfYF+/6L4B/n1h9WIZT4qCEw2Sx2pw
-          5BOEXewBU0ZR70IIHZCJ4JTCOCW0wweXJYKYXWc+/gTrA+sDhQwy1luxjBqQXEJ6U0LblwyGUabj
-          iXyOpUMaRhAA7sN7XC752zucrQVKVaqU/W/u8XieEtI1hQP7xSQxfUcHegkWBerXwHhCoQgQQ+ZD
-          I/roWGBycbRapU5UR2uk8UAqlmpQEdKlm7rfq+c6jPcdMydCFsERMl6SBEO7DREoUafyJZRiiHqE
-          awtXAg4AknIGA8Hv6PFAMQnj2SaAg2gdS8Ri4JK4eBbteCiiPLRfUh/g7oR2Obgf8in/Pej4kFuy
-          AcLAJyEsARMlj7HQeRC4k2Xg9geKIFAP3u0UitWY1V0fHktMakE4Hk3DuHecK1GNsFAwsz3cR3x6
-          iSIVDh+l0FEABipSQSkIpkCtUJVkh/4HMqI7MhVRq7sBr0nqmEBYAKD5B/J4gkAgvQIyBiHtX0nB
-          Tup6V9LxZZSUwzEtg6dQpgOYjwCSGqHRkdFdULEguTJRJ9VyaDSEToVGAc3NOmgg5Bi3EmLsiVZH
-          QGsDZedDlOPYQcGBAZ0gVYO6mAGsmXtjQuL7fPzK0wsTnamiI0bO0KixsGPon2FAfVgDM0ZTQ62T
-          LYFtZhhKCqeP+YGnkEJNhxZguHQiF+G5YMQvyOZJ8Qtfa4ElRp1A1Iu/tSJ1rHrxkZhLFTBkVSKN
-          btfBToO5o+9rVDrtx0AkBiTQMiIgIalKg1w5kbtnPVgJjd2gcusI7cgP5bepk38UyMy47eOIeQzP
-          Ai6LxjNjgqHNwCORjLAA4mWhPHhzyGVxsD6mD9TEtk1Ta0g9Cbrzocs78EYLMaEkiIwZpABbAiFS
-          EUEGsTPgUCUbwmVh3WhwzNrhi7r1o3eMFgwcGqdgSCgVDMGOHhAJcTU4TOiB/XsHqx1D1vFRqwcj
-          KlOiB1L64F4Ww7WIjrJENdSd6Zwc+GMHgBEodXC6YAfw+zpdGIXWPb4AxRlgGEiqEirUG+lkUSdE
-          Xjhq0UBci/eo11d46msNI+Pp2b4d1jhw+0geAM3TIkOoVCyVj2qoeTLVoH25B0lxpviMDHd6qwot
-          TJBY9+Z6bVrOIxULWm+mxBCsCv4XMicU8NFRzZDNAI9gsKcP+nE587EjF7M47dPFwP+hN8iPBPNd
-          +lKUUisZNGfceX7B+fxvPwb4H41U+2/8BsTfj/9N4X+cXIRf4n9/lqfe/CfHKz71Gvjn8+8s/DL/
-          n+cxOv8kUgt8/CRtfBj/x+c7u9adf5FQJPyC//scjyeN5HOgwrOzwLwrtR6kkcKLLdPp1B6OjvD8
-          jye0PD3OL96RUI9Ei4Z8x6awfh5ATwEynE7mxRa48SVqg4S+UhjLxIvtYpCApc8QqUaukmDxBZWF
-          jz4TDAkuJxTYPdSL3RMrEOR61WcDXZKnSoOArAN6r9LIU4F0RyhGA+kP6G6Egu3o/UVqIZ96+x/h
-          vD6tGPAP+D/5+09CgfOX33/6LE9D86/VpUBI2Cc5Aj7G/4VOTnXm38WJ/+X3fz/L40kH/4Z2Rk80
-          7cj9y4sN9HA2GfMWsFqKt6IcjmHgLJDygqC1F/BjXrAKm4l7ERo2tld6QqALWRFVFAVY8hGLQYVs
-          7844aJSnI8zYcBkYlDZRC+pFsfFAMRxk9GPFlMQoeRxBdokuiuKl64t64lXu3dzTkUGF/+8Z+bxP
-          vf1PHqmfso1/Lv8LBS5ffv/tszwNzf+nVAE+xv9FfNe6/j8CV+cv/P9zPJ6Utf1TSP2wXE97ucQx
-          Sf8Or6foJKwNxBM6sSwaHyr18shIxcB4Jn3ETS92Zz8XfA7ok3VU/FSYio4WwzQYbxVoFCItQ+cg
-          AwR7seGRJNXoE9Q4fIwX242posBqvIzcwv4vqxP19j91I+2QnCyTqOWf4iD45/K/yNVJ8IX/f47n
-          o/MvF6uUvCRprPq/b+Mj/N9F4OJSZ/5dRULBF/7/OZ7QgD59lC1MTAb79QoZFOLGigWf1e4mixt1
-          P2BywMQ7Xjiv70r2ci57QO7B8S0zxaZJF14VP9YMrk7xjp04ZXkt3zxxiXj/iEKi0HZc6svdFf1e
-          mpQr37+uDd9QvM09JabxnoF3PUvPLhOpuo6L+Tr2mzuDZ45o3r4Vr2AA16z2YP+mGfl+DuOf7D2x
-          XXnCvsNVm+6FGw9/PyBvbnnZ3OOXzi9s1+hMyord2gXR1+eovuH98LRd4VeXJWmdJGM5Z4mCGYJG
-          UydbJC56Jn377oj0yHLVkFu7rUfdI0ZMrU45c77vKdPd77f/PEie90zyV6XNoeRbETmCISavx3rU
-          WLW9NLRk4wQvj4Si0pNWx88FbhSuGWrWmdP9Eitxy/1WwvDR3eV7nU+M6+d4S/2QvyQhaqjsUEDr
-          M5GjLV3cXJ+5la1q0W9sTevZSc+qwhZMNT8hjHGf3dFWPWLvRMeIDrw9Hq57yorO/5Kz6Qr/uTZd
-          8l71fP/NbV8nCp+m2CuPDbO4HMmJam1xwOzq9dGlK2fcGu8beaY6dJ1pQrfIjsdeTDgxwNWS7X96
-          b8/C4DSW16jfQk/dO9rlcCbhULQjKf9uv872uZsUlo6aZqqc/fNPHzohy96/4IarWVppVdOOZ+6b
-          nLKoSXxSG3Xx19fN1TXFLwp+801au6CJ045IrV+licn7J/ted9yTVdSs1x+ZNybeuzs46uyqXQ68
-          Cxb7CuMij6XL0ytPP1wnH9Sv8bnHitYmB5qvd3Jeu+pgpNtpO4fUwKiY6ZEhpkJNPrvFbPnWwHVn
-          imvsd5o3Ovn2lup8gORQQgvrb5pYRrR0MnXpsSOnpt/vTTT9iUke53dp46YT7Wbm8OZP9rudKrM0
-          adHHfMrtr7SRw9xvRPYkFlSufuQb+3TO6mFtjtT28L15yMQ113O8tYJbvuXM7rctW22UVMy8F7in
-          uaDP8Gt711dtHX3uhNXzfKJ05vb3py+lxC7kLiv2mRivvGq7eNY9WebgDSEWR1+f2pSf3bTwz9Ou
-          T9Y1O1Pl34L9hHfS0mTXe68WM8Y9nTrP/3zYsNqiBUlXUst5wYLsdgeHFZtuLRcvP7Jq0PjQaRHd
-          Y5feHJQa5d89SZnRODrz9ir3isPsQ0sWDnstyfrj7i+/WvYYWn1A6bH8jXPjzaws2yHvOrasWuW6
-          5Na92YH7H9reGyMPE9v+ZCW6PW+becaIK/5nx73a+yh35+ng1a7BcT9oqgdPmVq9zt313Feu9h2X
-          j+lYcv7W40GdmobPX9fSItwqPZl/wSL26p/b2q4InJpSUawIndUk+Te145i1vctEIyfktQ2aws6y
-          2+Lw1u6vg/fzj18p21FV+1w6ZdrB2p4Wc6/P/8v3WVWnAWeuy8Ofh5S+yOMLOvPez9WcelZltmxx
-          5OTAldyuzY+ftHDqIrUpPL1ZGvx9mTm7bOL6mt4lmybN2u1pzjabNnVHzknzmKrFc9a7X/j5Wnnr
-          zsHckruhCbFujQa2V45TakUnO1Sv+LNi/8SLVXnXm/0aeMHvq4lPgyeX++4YNtniR+vp8rmhmfy1
-          syOkO3+/5B4cN6bNI7PpHhHvLylP2kw+n75vx53lQyaUXmFdtMytnDsg90XSgqJUi9xpoZkx4u4h
-          A8bFhx19crOZxZYyIoOzKasiYppn9QWfvWuuxXTNPvxm5Ouflj1s32H/29u1Ub9MuWHaqY/Qr9V+
-          l25hZSnRs9OtbrePT6nYKIxTxSWsL8wIuhU2KvCN1cyH7oHvZp1qei7UdjFh1nnPT31162XZ27s2
-          uVDwXbgdq8IxKF2Q+cLkUu+r2xeYBnfomOO8Os/i8gw/Xr+kJS2HfHfQoeeEXyquLUnqxO0y9ppE
-          FqwoP5h2aG7ULNXbeWXdnGOyzHZW2DUa41fQ/Jr0eurKo5WmzzLU5/xqN/efF3dqeF7zAwvdzq3y
-          Fb7RfW0bsmJE2ZHchys7LH0ZV7v9BH/xgxGlXLN5OR7JRVUr708/9EfJjE7mNxULV++8d2HsI0Uv
-          y0U/lGVZzTqetrj88e0KXajj6Fd7Wr/JOHnXe05s6OPgn5SLAnwPTffo5VK50GupyqWm0Gp6tobY
-          +HB0X6KVQDW3/THPK88cfyhNtM7sOE/+pnjSNy08g1+cN71TvqFm0IUg9orX5zgzrcKKekTNk5r7
-          N/PqPzeiWeOjTZMv//jt1x0ilp0vznSYyTswbdRilr0NW7mm6/z5fyhuXRN8kzG6S+7t91qLoeM2
-          zZu6erjdu0dD89U/F6/qsECx65l6+RG+2Y6VB9KGVS/enV5dGa+e8O5Bdm+i3PZwx6jcKYtqi/uc
-          czvosyrDbPrGptf8t1f3eX7Z/n7vRd1S73bZ9vL7rJnmK0b9GKC9U1w5uuCq5ax3299n9Wi2z+aC
-          1a60tge8O0UKN2VtzhbciHvoNm1Gts/zu2vUsqthp8tzWp5cPp3n8WrO0hk/vtrisOKxdp/pZc6D
-          ETsTTKLjJ5bkN69O2jnjsHfnfT1ubAlfuX+zrXRZ7K0pjW8sd9m5OnigbXVYTohtzdOMS03eTQqc
-          kPdd3o9FWRWK3z3e5G7zmWfJ2XfZ5CbxNmu1W89TY5c0OjYw9z+92t/9WXYjc8j9l3furRoZUfHt
-          0rUB2WvuP+a0L50TlnjR3/xohuvW31aZJ1134/41qdTKzOHops37s2ZtXx85b3T+JmWbdIuEEd8X
-          PbzISxBJEhu1C/Ep8b+ZcnjaLC/5zJPZwpdRItO9TuGD3pgq81f3W1NlO841Qp49Kaj1z7u0b386
-          eOxZzHe2d3KGeIVONG//+u6QJ5vVrR6znj64GfPgbIJg6OFpKV9d9XxoPaxHq3vlZ573TXR/3fnc
-          5P1cwiJ7YITOJkHjcjy8idm3bSv2LDVJt/SZqDkzxjo1Z/xGh24Oqi4B1YtiJm9sE7BVcb5yS6mH
-          dbfCbOu8i8ELM/t9bZYjuTObk352TUF3xzZDZ+ctyrRtUXBj6vFQW5ZF5cAB0enb2k21snmkWzL5
-          7vEevQuuh+5ckH/kj4tuyWe/X5y71/q5cMRj0ZURVn6nfTVNl6cObzb04u4oYbXPrQ0LrFJ55o/8
-          rbrs0BYkOA64Zm/zvec49sIpObY2bWfoLmzpWDv0VFLYij1tehU4tjvadduyrBlvtxBvlr4R+qa9
-          ctGut5A9FR3N2LPxYOcjq6++4TzQ9vNL7bx16su2MU3jH5Q237CtQ81wybkW65pY9y6ZUfif76wT
-          /3M1XxqZLgsp/M0z0n6izzG/LblBe53amg5wr7wxtsZpzsn/25c3/9ZcNzQyW6d2M6f5w82tn33U
-          +Pss2Nldltm5nz9ebD1fw0RNyvev/r8b8uuu23+YZMWhJXgtIexb+otsybvv7pxLePc45qtNkMyZ
-          9T+SZhqdjqxaZ39JQGsfJ4vb+10fz12pkK2vSnT+b/lQbPc3fqGjWgw3GXfHPVst1V5fGfJ/qROj
-          ZW/cr/Wbj1Rrtk48Jz3BJLP4WETwvoJv+kdM5xznOHbHS6SIse/PO5P3IZ3/fsvrXs/48fZNnGz1
-          tM3fux8v0TFM+Mdbye1d91N+3VZ/pY8Xv79LTVl61O+Gztt3arqcm2a6e5cef9lvXJK6tPe6ejDX
-          /IBk+337LuSva7fL+CKj4i/UY5J2QCP3ouP3LZW+J/tmz3J9lrL6eku9QGmJQt7OW3vlo6eF/Y4W
-          krA6lbvFb9LU/iV5WhUus2cIlJ4PuyLaU1XnFSKrfOT9yvUlzRqNnvrMqsI7bn1bNPmn3YuL4nf3
-          pG+asf14usKmttKrX8Q7ZM7K6bs+5o77c/hRsgR/gIHWhjnrH/x1Mt3UePXklT5jrprl7LVLrvAx
-          Gn78pPXzCqMV09vvu6dKPf/x54zN0cfN/2V0JfcpfPmnK/boyP7peYpT+fSXl1ltlao+kKXJ6z/t
-          Wc43K5GfU3ljtkTxruK2Ei6T1Fd9etYr663ju0upDGI/RX+rye55sYTBMX6J1GM2q1eHoyrO30pw
-          eV4tcT2k01btGPvMb6XPSndVq19Qv9Nz9v+Hp403fBcq/qr46v20W91UgWlyns//SUuqnmWVbnho
-          6WLAlJdvcvT1uiumbl5xmz2sFqZqVJ1rN789KfHtxd+dc9an//6qvrtrSuk/SbUt3tU+CwzqHZ3+
-          20n+3fCgtKy4Kq/2WpGplOTG3U/TX9QE7btimbta2yzVYGfoPdWvDMldf19tvsz5/JP1ele+3CcJ
-          OodPK2g9XWfN8iXryl8nwRUVyj9rMzb5+/SnR3yPttB+Y/KZ1fhOWZR//txtU8wnSi8wT3lhXmx7
-          y4jD7Wzdbc5tiZo55qKpc07ITr8g+/HPAhtnznlqtnPznomdnMSwSSEiype7yDT+7o4Tj49sOMHw
-          89ZuyQ7lIvE5OxVs1gv8WP4gm/3T3q0LZ8+M2eKwqH/z/FPB518sVf/87YFd5yob1ujwyxufLDr+
-          Q2DdwVOVCjpL5gad/8jSsHeb8equ48U59SKs7cxihj/U+/LtTrZyPhjoPs8oQACU/r8jZKDLNzEv
-          My21mGoLQAj0/43MzNHPfzI1MzUb7f/TA9jkQiObgvFf8FxaaXFqsS7iXmkFxEwc0rwcgevB9ckz
-          CccV1mSaFgo0wzXC0Tkk3tHHMciXXGOCnT1cXUJ9UM1CLINJrAhOyQ5LLQKptVUyNiLXmiBXZ1fP
-          MNd4J3//EGAI+Ab4uIa4upBrWpinU5BjiCv5jiF8VwLUbNA2DeiiZ6RpgKTUHGwD7HAVxaUFoLPA
-          ioNKgOpAe5eQBudBM9K2Sg6Q+Wnw3DV8WiIZFMYOsJFN8JAmbJo6EbraHs1zeqDF9ggTUisKwBvl
-          oZbCToK1yQQvFdeFbLGws4Gs/cYRThC10PXher6OnqAUagO6tz09vwjdfjRNMFV6Po6hfsCEFQTS
-          qo9qO8Q/+jAPQflF0BXw6P4DL5WnpQcxEiQO98IcSMC94WhLvKjhYMQhdlA3OwYEhHu6uLuGQLcC
-          4nI10J7c1JJEXfAZdITMhi2rQ1meBl5sAEyTiNWWkHyBHiLA+ERkFNBCBVhxPYSnnEbBKBgFo2AU
-          jIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUUAh
-          AAAGoSbXAMgAAA==
-          END
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rattib-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+        with: {gradle-version: '8.7'}
+      - name: Write project
+        run: |
+          mkdir -p app/src/main/java/com/zoom/rattib app/src/main/res/drawable
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "rattib"
+          include ':app'
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'com.zoom.rattib'
+            compileSdk 34
+            defaultConfig {
+              applicationId 'com.zoom.rattib'
+              minSdk 26
+              targetSdk 34
+              versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER'))
+              versionName "1." + System.getenv('GITHUB_RUN_NUMBER')
+            }
+            signingConfigs { fixed {
+              storeFile file('../key.jks')
+              storePassword System.getenv('KSP')
+              keyAlias System.getenv('KA')
+              keyPassword System.getenv('KP')
+            } }
+            buildTypes { release { signingConfig signingConfigs.fixed } }
+            lint { checkReleaseBuilds false }
+          }
+          EOF
+          cat > app/src/main/res/drawable/icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+            <path android:fillColor="#0F3D2E" android:pathData="M0,0h48v48h-48z"/>
+            <path android:fillColor="#D4AF37" android:pathData="M13,25l5,-5l5,5l12,-13l4,5l-16,18z"/>
+          </vector>
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+            <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+            <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+            <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+            <application android:label="رتّب يومك" android:icon="@drawable/icon" android:supportsRtl="true" android:theme="@android:style/Theme.Material.NoActionBar">
+              <activity android:name=".Main" android:exported="true">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+              <receiver android:name=".Rx" android:exported="false">
+                <intent-filter>
+                  <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                  <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                </intent-filter>
+              </receiver>
+            </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/com/zoom/rattib/Rx.java <<'EOF'
+          package com.zoom.rattib;
+          import android.app.*;
+          import android.content.*;
+          import java.time.*;
+          import java.util.*;
+          import org.json.*;
+
+          public class Rx extends BroadcastReceiver {
+            static final long STEP = 300000L;
+            static final String[] PRAYERS = {"الفجر","الظهر","العصر","المغرب","العشاء"};
+
+            static SharedPreferences p(Context c) { return c.getSharedPreferences("d", 0); }
+
+            static JSONArray tasks(Context c) {
+              try { return new JSONArray(p(c).getString("tasks", "[]")); }
+              catch (JSONException e) { return new JSONArray(); }
+            }
+
+            static double sin(double d) { return Math.sin(Math.toRadians(d)); }
+            static double cos(double d) { return Math.cos(Math.toRadians(d)); }
+
+            static long prayer(Context c, LocalDate date, int i) {
+              double lat = p(c).getFloat("lat", 36.3706f), lng = p(c).getFloat("lng", 37.5164f);
+              double d = date.toEpochDay() - 10957.125;
+              double g = 357.529 + 0.98560028 * d, q = 280.459 + 0.98564736 * d;
+              double L = q + 1.915 * sin(g) + 0.020 * sin(2 * g), e = 23.439 - 0.00000036 * d;
+              double dec = Math.toDegrees(Math.asin(sin(e) * sin(L)));
+              double ra = Math.toDegrees(Math.atan2(cos(e) * sin(L), cos(L))) / 15;
+              double eq = ((q / 15 - ra) % 24 + 24) % 24;
+              if (eq > 12) eq -= 24;
+              ZoneOffset zone = ZoneId.systemDefault().getRules().getOffset(date.atTime(12, 0).toInstant(ZoneOffset.UTC));
+              double noon = 12 + zone.getTotalSeconds() / 3600.0 - lng / 15 - eq;
+              double asr = Math.toDegrees(Math.atan(1 / (1 + Math.tan(Math.toRadians(Math.abs(lat - dec))))));
+              double[] alt = {-18, 0, asr, -0.833, -17};
+              double h = noon;
+              if (i != 1) {
+                double t = Math.toDegrees(Math.acos((sin(alt[i]) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec)))) / 15;
+                h = i == 0 ? noon - t : noon + t;
+              }
+              return date.atStartOfDay().toInstant(zone).toEpochMilli() + Math.round(h * 60) * 60000L;
+            }
+
+            static class Ev {
+              int id, count; String name, key; long base, step = STEP; boolean pray;
+            }
+
+            static List<Ev> events(Context c) {
+              List<Ev> list = new ArrayList<>();
+              SharedPreferences s = p(c);
+              JSONArray a = tasks(c);
+              LocalDate today = LocalDate.now();
+              for (int n = -1; n <= 7; n++) {
+                LocalDate day = today.plusDays(n);
+                for (int i = 0; i < 5; i++) {
+                  Ev v = new Ev();
+                  v.id = i + 1; v.pray = true; v.name = PRAYERS[i];
+                  v.count = s.getInt("cnt" + i, 5);
+                  v.base = prayer(c, day, i) + s.getInt("off" + i, -10) * 60000L;
+                  v.key = "done_" + v.id + "_" + day;
+                  if (v.base >= s.getLong("pc" + i, 0)) list.add(v);
+                }
+                for (int i = 0; i < a.length(); i++) {
+                  JSONObject o = a.optJSONObject(i);
+                  if (!o.has("date") && (o.optInt("days") & (1 << (day.getDayOfWeek().getValue() - 1))) == 0) continue;
+                  Ev v = new Ev();
+                  v.id = o.optInt("id"); v.name = o.optString("name"); v.count = 288;
+                  if (o.has("date")) {
+                    if (!o.optString("date").equals(day.toString())) continue;
+                    int from = o.optInt("min"), to = o.optInt("to");
+                    v.count = o.optInt("count", 1);
+                    if (v.count > 1) v.step = Math.max(60000L, (to - from) * 60000L / (v.count - 1));
+                    v.base = day.atTime(from / 60, from % 60).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+                    v.key = "done_" + v.id + "_" + day;
+                    list.add(v);
+                    continue;
+                  }
+                  int m = o.optInt("min");
+                  v.base = day.atTime(m / 60, m % 60).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+                  v.key = "done_" + v.id + "_" + day;
+                  if (v.base >= o.optLong("created")) list.add(v);
+                }
+              }
+              return list;
+            }
+
+            static void schedule(Context c, long after) {
+              long best = Long.MAX_VALUE;
+              for (Ev v : events(c)) {
+                if (p(c).getBoolean(v.key, false)) continue;
+                long k = after < v.base ? 0 : (after - v.base) / v.step + 1;
+                if (k < v.count) best = Math.min(best, v.base + k * v.step);
+              }
+              AlarmManager am = c.getSystemService(AlarmManager.class);
+              PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, Rx.class).setAction("tick").putExtra("at", best),
+                  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              am.cancel(pi);
+              if (best == Long.MAX_VALUE) return;
+              PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
+              if (Build.ok(am)) am.setAlarmClock(new AlarmManager.AlarmClockInfo(best, open), pi);
+              else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, best, pi);
+            }
+
+            static class Build {
+              static boolean ok(AlarmManager am) {
+                return android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+              }
+            }
+
+            static void done(Context c, String key, int id) {
+              p(c).edit().putBoolean(key, true).apply();
+              c.getSystemService(NotificationManager.class).cancel(id);
+              schedule(c, System.currentTimeMillis());
+            }
+
+            @Override public void onReceive(Context c, Intent in) {
+              String act = in.getAction();
+              if ("done".equals(act)) { done(c, in.getStringExtra("key"), in.getIntExtra("id", 0)); return; }
+              if (!"tick".equals(act)) { schedule(c, System.currentTimeMillis()); return; }
+              long at = in.getLongExtra("at", 0);
+              NotificationManager nm = c.getSystemService(NotificationManager.class);
+              NotificationChannel ch = new NotificationChannel("r", "التذكيرات", NotificationManager.IMPORTANCE_HIGH);
+              ch.enableVibration(true);
+              nm.createNotificationChannel(ch);
+              for (Ev v : events(c)) {
+                long diff = at - v.base;
+                if (diff < 0 || diff % v.step != 0 || diff / v.step >= v.count || p(c).getBoolean(v.key, false)) continue;
+                PendingIntent ok = PendingIntent.getBroadcast(c, v.id,
+                    new Intent(c, Rx.class).setAction("done").putExtra("key", v.key).putExtra("id", v.id),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
+                nm.notify(v.id, new Notification.Builder(c, "r")
+                    .setSmallIcon(R.drawable.icon)
+                    .setContentTitle(v.pray ? "صلاة " + v.name : v.name)
+                    .setContentText(v.pray ? "حان وقت التذكير بالصلاة" : "قوم سوي هالشغلة")
+                    .setContentIntent(open)
+                    .addAction(new Notification.Action.Builder(null, v.pray ? "صليت" : "سويتها", ok).build())
+                    .build());
+              }
+              schedule(c, Math.max(at, System.currentTimeMillis()));
+            }
+          }
+          EOF
+          cat > app/src/main/java/com/zoom/rattib/Main.java <<'EOF'
+          package com.zoom.rattib;
+          import android.app.*;
+          import android.content.*;
+          import android.graphics.Color;
+          import android.graphics.drawable.GradientDrawable;
+          import android.location.*;
+          import android.net.Uri;
+          import android.os.*;
+          import android.text.InputType;
+          import android.view.*;
+          import android.widget.*;
+          import java.time.*;
+          import java.time.chrono.HijrahDate;
+          import java.time.format.DateTimeFormatter;
+          import java.util.*;
+          import org.json.*;
+
+          public class Main extends Activity {
+            static final int GOLD = Color.rgb(212,175,55), GREEN = Color.rgb(31,122,82);
+            static final String[] DAYS = {"الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"};
+            String section = "الصلاة";
+            volatile boolean loading;
+
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              SharedPreferences s = Rx.p(this);
+              if (!s.contains("pc0")) {
+                SharedPreferences.Editor e = s.edit();
+                for (int i = 0; i < 5; i++) e.putLong("pc" + i, System.currentTimeMillis());
+                e.apply();
+              }
+              requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_COARSE_LOCATION"}, 1);
+              PowerManager pm = getSystemService(PowerManager.class);
+              if (!pm.isIgnoringBatteryOptimizations(getPackageName()))
+                startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+            }
+
+            @Override public void onResume() { super.onResume(); refresh(); locate(); weather(); }
+
+            @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) { locate(); }
+
+            void refresh() { Rx.schedule(this, System.currentTimeMillis()); draw(); }
+
+            static String time(int m) {
+              int h = m / 60 % 12;
+              return String.format(Locale.US, "%d:%02d %s", h == 0 ? 12 : h, m % 60, m < 720 ? "ص" : "م");
+            }
+
+            List<String> sections() {
+              List<String> l = new ArrayList<>(Arrays.asList("الصلاة","الطقس","🎲 عشوائي","شغل","تعلّم","قرآن","فراغ","مسلسل"));
+              for (String x : Rx.p(this).getString("secs", "").split("\n")) if (!x.isEmpty()) l.add(x);
+              return l;
+            }
+
+            TextView text(String t, int size, int color) {
+              TextView v = new TextView(this);
+              v.setText(t); v.setTextSize(size); v.setTextColor(color); v.setPadding(24, 8, 24, 8);
+              return v;
+            }
+
+            Button button(String t, int color, View.OnClickListener l) {
+              Button v = new Button(this);
+              v.setText(t); v.setTextColor(Color.WHITE); v.setOnClickListener(l);
+              GradientDrawable g = new GradientDrawable();
+              g.setColor(color); g.setCornerRadius(40);
+              v.setBackground(g);
+              LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+              p.setMargins(8, 8, 8, 8);
+              v.setLayoutParams(p);
+              return v;
+            }
+
+            void draw() {
+              LinearLayout root = new LinearLayout(this);
+              root.setOrientation(LinearLayout.VERTICAL);
+              root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+              root.setFitsSystemWindows(true);
+              root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Color.rgb(15,61,46), Color.rgb(4,18,13)}));
+              root.addView(text("رتّب يومك", 26, GOLD));
+              LocalDate today = LocalDate.now();
+              Locale ar = new Locale("ar");
+              root.addView(text(DAYS[today.getDayOfWeek().getValue() - 1] + " " + today + "  •  "
+                  + DateTimeFormatter.ofPattern("d MMMM y", ar).format(HijrahDate.from(today)), 14, Color.LTGRAY));
+
+              LinearLayout list = new LinearLayout(this);
+              list.setOrientation(LinearLayout.VERTICAL);
+              SharedPreferences s = Rx.p(this);
+                        String now = weatherNow();
+          if (!now.isEmpty()) root.addView(text(now, 18, Color.WHITE));
+          if (section.equals("الطقس")) {
+            weatherWeek(list);
+          } else if (section.equals("🎲 عشوائي")) {
+            JSONArray a = Rx.tasks(this);
+            for (int n = 0; n < a.length(); n++) {
+              JSONObject o = a.optJSONObject(n);
+              if (!o.has("date") || o.optString("date").compareTo(today.toString()) < 0) continue;
+              final int index = n;
+              String day = o.optString("date");
+              row(list, o.optString("name") + "\n" + (day.equals(today.toString()) ? "اليوم" : "بكرا") + " من " + time(o.optInt("min"))
+                  + " لـ " + time(o.optInt("to")) + " • " + o.optInt("count") + " مرات",
+                  "done_" + o.optInt("id") + "_" + day, o.optInt("id"), "سويتها",
+                  v -> new AlertDialog.Builder(this).setItems(new String[]{"حذف"}, (d, w) -> { a.remove(index); save(a); }).show());
+            }
+            list.addView(button("+ مهمة عشوائية", GREEN, v -> randomTask()));
+          } else if (section.equals("الصلاة")) {
+                for (int n = 0; n < 5; n++) {
+                  final int i = n;
+                  Instant at = Instant.ofEpochMilli(Rx.prayer(this, today, i));
+                  LocalTime t = at.atZone(ZoneId.systemDefault()).toLocalTime();
+                  int off = s.getInt("off" + i, -10);
+                  String info = Rx.PRAYERS[i] + "   " + time(t.getHour() * 60 + t.getMinute()) + "\nالتنبيه "
+                      + (off < 0 ? "قبل" : "بعد") + " بـ" + Math.abs(off) + " دقيقة • " + s.getInt("cnt" + i, 5) + " مرات";
+                  row(list, info, "done_" + (i + 1) + "_" + today, i + 1, "صليت", v -> editPrayer(i));
+                }
+              } else {
+                JSONArray a = Rx.tasks(this);
+                for (int n = 0; n < a.length(); n++) {
+                  JSONObject o = a.optJSONObject(n);
+                  if (!o.optString("sec").equals(section)) continue;
+                  StringBuilder d = new StringBuilder();
+                  if (o.optInt("days") == 127) d.append("كل يوم");
+                  else for (int i = 0; i < 7; i++) if ((o.optInt("days") & (1 << i)) != 0) d.append(DAYS[i]).append(' ');
+                  final int index = n;
+                  row(list, o.optString("name") + "   " + time(o.optInt("min")) + "\n" + d,
+                      "done_" + o.optInt("id") + "_" + today, o.optInt("id"), "سويتها", v -> menu(index));
+                }
+                list.addView(button("+ مهمة بقسم " + section, GREEN, v -> editTask(-1)));
+              }
+              ScrollView sv = new ScrollView(this);
+              sv.addView(list);
+              root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+
+              LinearLayout bar = new LinearLayout(this);
+              for (String x : sections())
+                bar.addView(button(x, x.equals(section) ? GREEN : Color.rgb(20,40,32), v -> { section = x; draw(); }));
+              bar.addView(button("+ قسم", GOLD, v -> addSection()));
+              HorizontalScrollView hs = new HorizontalScrollView(this);
+              hs.addView(bar);
+              root.addView(hs);
+              setContentView(root);
+            }
+
+            void row(LinearLayout list, String info, String key, int id, String label, View.OnClickListener tap) {
+              LinearLayout card = new LinearLayout(this);
+              card.setOrientation(LinearLayout.VERTICAL);
+              GradientDrawable g = new GradientDrawable();
+              g.setColor(Color.rgb(18,52,40)); g.setCornerRadius(36);
+              card.setBackground(g);
+              card.setPadding(20, 20, 20, 20);
+              card.addView(text(info, 18, Color.WHITE));
+              boolean done = Rx.p(this).getBoolean(key, false);
+              card.addView(button(done ? "✓ خلصت" : label, done ? Color.DKGRAY : GREEN, v -> { Rx.done(this, key, id); draw(); }));
+              card.setOnClickListener(tap);
+              LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+              p.setMargins(24, 12, 24, 12);
+              list.addView(card, p);
+            }
+
+            EditText field(String hint, String value, int type) {
+              EditText e = new EditText(this);
+              e.setHint(hint); e.setText(value); e.setInputType(type);
+              return e;
+            }
+
+            void editPrayer(int i) {
+              SharedPreferences s = Rx.p(this);
+              int off = s.getInt("off" + i, -10);
+              LinearLayout box = new LinearLayout(this);
+              box.setOrientation(LinearLayout.VERTICAL);
+              CheckBox before = new CheckBox(this);
+              before.setText("قبل الأذان (بدون صح = بعده)");
+              before.setChecked(off < 0);
+              EditText min = field("كم دقيقة", "" + Math.abs(off), InputType.TYPE_CLASS_NUMBER);
+              EditText cnt = field("كم مرة ينبهني", "" + s.getInt("cnt" + i, 5), InputType.TYPE_CLASS_NUMBER);
+              box.addView(before);
+              box.addView(text("كم دقيقة", 14, GOLD)); box.addView(min);
+              box.addView(text("عدد التنبيهات", 14, GOLD)); box.addView(cnt);
+              new AlertDialog.Builder(this).setTitle(Rx.PRAYERS[i]).setView(box).setPositiveButton("حفظ", (d, w) -> {
+                int m = Math.min(number(min), 120);
+                s.edit().putInt("off" + i, before.isChecked() ? -m : m)
+                    .putInt("cnt" + i, Math.min(number(cnt), 20))
+                    .putLong("pc" + i, System.currentTimeMillis()).apply();
+                refresh();
+              }).show();
+            }
+
+            static int number(EditText e) {
+              try { return Integer.parseInt(e.getText().toString().trim()); }
+              catch (NumberFormatException x) { return 0; }
+            }
+
+            void randomTask() {
+              LinearLayout box = new LinearLayout(this);
+              box.setOrientation(LinearLayout.VERTICAL);
+              EditText name = field("شو أذكرك؟", "", InputType.TYPE_CLASS_TEXT);
+              EditText cnt = field("كم مرة أذكرك؟", "3", InputType.TYPE_CLASS_NUMBER);
+              box.addView(name);
+              box.addView(text("عدد التذكيرات", 14, GOLD));
+              box.addView(cnt);
+              new AlertDialog.Builder(this).setTitle("مهمة عشوائية").setView(box).setPositiveButton("التالي", (d, w) -> {
+                Toast.makeText(this, "من أي ساعة؟", Toast.LENGTH_SHORT).show();
+                new TimePickerDialog(this, (a1, h1, m1) -> {
+                  Toast.makeText(this, "لأي ساعة؟", Toast.LENGTH_SHORT).show();
+                  new TimePickerDialog(this, (a2, h2, m2) -> {
+                    int from = h1 * 60 + m1, to = h2 * 60 + m2;
+                    if (to <= from) {
+                      Toast.makeText(this, "وقت النهاية لازم يكون بعد البداية", Toast.LENGTH_LONG).show();
+                      return;
+                    }
+                    LocalTime t = LocalTime.now();
+                    LocalDate day = LocalDate.now();
+                    if (to <= t.getHour() * 60 + t.getMinute()) day = day.plusDays(1);
+                    try {
+                      int id = Rx.p(this).getInt("next", 100);
+                      JSONArray a = Rx.tasks(this);
+                      a.put(new JSONObject().put("id", id).put("sec", "🎲 عشوائي").put("name", name.getText().toString())
+                          .put("date", day.toString()).put("min", from).put("to", to)
+                          .put("count", Math.max(1, Math.min(number(cnt), 20))));
+                      Rx.p(this).edit().putInt("next", id + 1).apply();
+                      save(a);
+                    } catch (JSONException e) { throw new RuntimeException(e); }
+                  }, h1, m1, false).show();
+                }, 16, 0, false).show();
+              }).show();
+            }
+
+            void locate() {
+              if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != 0) return;
+              LocationManager lm = getSystemService(LocationManager.class);
+              String provider = LocationManager.NETWORK_PROVIDER;
+              if (!lm.getAllProviders().contains(provider)) return;
+              Location last = lm.getLastKnownLocation(provider);
+              if (last != null) useLocation(last);
+              if (lm.isProviderEnabled(provider)) lm.requestSingleUpdate(provider, new LocationListener() {
+                public void onLocationChanged(Location l) { useLocation(l); }
+                public void onStatusChanged(String p, int st, Bundle b) {}
+                public void onProviderEnabled(String p) {}
+                public void onProviderDisabled(String p) {}
+              }, Looper.getMainLooper());
+            }
+
+            void useLocation(Location l) {
+              float lat = (float) l.getLatitude(), lng = (float) l.getLongitude();
+              SharedPreferences s = Rx.p(this);
+              boolean moved = Math.abs(lat - s.getFloat("lat", 36.3706f)) > 0.02 || Math.abs(lng - s.getFloat("lng", 37.5164f)) > 0.02;
+              if (moved) {
+                s.edit().putFloat("lat", lat).putFloat("lng", lng).remove("wxAt").apply();
+                refresh();
+              }
+              weather();
+            }
+
+            void weather() {
+              SharedPreferences s = Rx.p(this);
+              if (loading || System.currentTimeMillis() - s.getLong("wxAt", 0) < 3600000L) return;
+              loading = true;
+              String url = "https://api.open-meteo.com/v1/forecast?latitude=" + s.getFloat("lat", 36.3706f)
+                  + "&longitude=" + s.getFloat("lng", 37.5164f)
+                  + "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto";
+              new Thread(() -> {
+                try (java.io.InputStream in = new java.net.URL(url).openStream()) {
+                  String json = new Scanner(in, "UTF-8").useDelimiter("\\A").next();
+                  s.edit().putString("wx", json).putLong("wxAt", System.currentTimeMillis()).apply();
+                  runOnUiThread(() -> { loading = false; draw(); });
+                } catch (Exception e) {
+                  loading = false;
+                }
+              }).start();
+            }
+
+            static String sky(int code) {
+              if (code == 0) return "☀️ صحو";
+              if (code <= 3) return "⛅ غيوم";
+              if (code <= 48) return "🌫 ضباب";
+              if (code <= 67) return "🌧 مطر";
+              if (code <= 77) return "❄️ ثلج";
+              if (code <= 82) return "🌦 زخات";
+              if (code <= 86) return "❄️ ثلج";
+              return "⛈ عواصف";
+            }
+
+            String weatherNow() {
+              try {
+                JSONObject c = new JSONObject(Rx.p(this).getString("wx", "{}")).getJSONObject("current");
+                return "هلأ: " + Math.round(c.getDouble("temperature_2m")) + "°  " + sky(c.getInt("weather_code"));
+              } catch (JSONException e) { return ""; }
+            }
+
+            void weatherWeek(LinearLayout list) {
+              try {
+                JSONObject d = new JSONObject(Rx.p(this).getString("wx", "{}")).getJSONObject("daily");
+                for (int i = 0; i < d.getJSONArray("time").length(); i++) {
+                  LocalDate day = LocalDate.parse(d.getJSONArray("time").getString(i));
+                  list.addView(text(DAYS[day.getDayOfWeek().getValue() - 1] + "  " + sky(d.getJSONArray("weather_code").getInt(i))
+                      + "\nالعظمى " + Math.round(d.getJSONArray("temperature_2m_max").getDouble(i))
+                      + "°  الصغرى " + Math.round(d.getJSONArray("temperature_2m_min").getDouble(i))
+                      + "°  احتمال المطر " + d.getJSONArray("precipitation_probability_max").optInt(i) + "%", 17, Color.WHITE));
+                }
+                list.addView(text("المصدر: Open-Meteo", 12, Color.GRAY));
+              } catch (Exception e) {
+                list.addView(text("شغّل الإنترنت والموقع ليظهر الطقس", 17, Color.WHITE));
+              }
+            }
+
+
+            void addSection() {
+              EditText name = field("اسم القسم", "", InputType.TYPE_CLASS_TEXT);
+              new AlertDialog.Builder(this).setTitle("قسم جديد").setView(name).setPositiveButton("إضافة", (d, w) -> {
+                String x = name.getText().toString().trim();
+                if (x.isEmpty() || sections().contains(x)) return;
+                Rx.p(this).edit().putString("secs", Rx.p(this).getString("secs", "") + x + "\n").apply();
+                section = x;
+                draw();
+              }).show();
+            }
+
+            void menu(int index) {
+              new AlertDialog.Builder(this).setItems(new String[]{"تعديل", "حذف"}, (d, w) -> {
+                if (w == 0) editTask(index);
+                else { JSONArray a = Rx.tasks(this); a.remove(index); save(a); }
+              }).show();
+            }
+
+            void editTask(int index) {
+              JSONObject old = index < 0 ? new JSONObject() : Rx.tasks(this).optJSONObject(index);
+              EditText name = field("اسم المهمة", old.optString("name", section), InputType.TYPE_CLASS_TEXT);
+              new AlertDialog.Builder(this).setTitle("المهمة").setView(name).setPositiveButton("التالي", (d, w) -> {
+                int m = old.optInt("min", 18 * 60);
+                new TimePickerDialog(this, (tp, h, mm) -> {
+                  boolean[] on = new boolean[7];
+                  for (int i = 0; i < 7; i++) on[i] = (old.optInt("days", 127) & (1 << i)) != 0;
+                  new AlertDialog.Builder(this).setTitle("الأيام")
+                      .setMultiChoiceItems(DAYS, on, (x, i, c) -> on[i] = c)
+                      .setPositiveButton("حفظ", (x, y) -> {
+                        int days = 0;
+                        for (int i = 0; i < 7; i++) if (on[i]) days |= 1 << i;
+                        try {
+                          int id = old.optInt("id", Rx.p(this).getInt("next", 100));
+                          JSONObject o = new JSONObject().put("id", id).put("sec", old.optString("sec", section))
+                              .put("name", name.getText().toString()).put("min", h * 60 + mm).put("days", days)
+                              .put("created", System.currentTimeMillis() - 60000);
+                          JSONArray a = Rx.tasks(this);
+                          if (index < 0) { a.put(o); Rx.p(this).edit().putInt("next", id + 1).apply(); }
+                          else a.put(index, o);
+                          save(a);
+                        } catch (JSONException e) { throw new RuntimeException(e); }
+                      }).show();
+                }, m / 60, m % 60, false).show();
+              }).show();
+            }
+
+            void save(JSONArray a) {
+              Rx.p(this).edit().putString("tasks", a.toString()).apply();
+              refresh();
+            }
+          }
+          EOF
+      - name: Sign and build
+        env:
+          KSB: ${{ secrets.KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.KEY_ALIAS }}
+          KP: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KSB" || { echo "KEYSTORE_BASE64 secret is missing"; exit 1; }
+          echo "$KSB" | base64 -d > key.jks
+          gradle :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk rattib-yawmak.apk
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$GITHUB_RUN_NUMBER" rattib-yawmak.apk --repo "$GITHUB_REPOSITORY" --title "رتّب يومك $GITHUB_RUN_NUMBER" --notes "APK"
