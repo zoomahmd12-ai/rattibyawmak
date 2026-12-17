@@ -9,6 +9,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
@@ -50,6 +51,52 @@ jobs:
             <path android:fillColor="#D4AF37" android:pathData="M13,25l5,-5l5,5l12,-13l4,5l-16,18z"/>
           </vector>
           EOF
+          mkdir -p app/src/main/res/drawable-nodpi app/src/main/res/layout app/src/main/res/xml
+          if [ -f rattib-icon-512.png ]; then cp rattib-icon-512.png app/src/main/res/drawable-nodpi/appicon.png; else cp app/src/main/res/drawable/icon.xml app/src/main/res/drawable/appicon.xml; fi
+          cat > app/src/main/res/layout/widget.xml <<'EOF'
+          <TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E60F3D2E" android:textColor="#D4AF37" android:textSize="16sp" android:padding="12dp" android:gravity="center"/>
+          EOF
+          cat > app/src/main/res/xml/widget.xml <<'EOF'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="80dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical"/>
+          EOF
+          cat > app/src/main/java/com/zoom/rattib/Wg.java <<'EOF'
+          package com.zoom.rattib;
+          import android.app.PendingIntent;
+          import android.appwidget.*;
+          import android.content.*;
+          import android.widget.RemoteViews;
+          import java.time.*;
+
+          public class Wg extends AppWidgetProvider {
+            @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { update(c); }
+
+            static String clock(long ms) {
+              LocalTime t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime();
+              return Main.time(t.getHour() * 60 + t.getMinute());
+            }
+
+            static void update(Context c) {
+              long now = System.currentTimeMillis();
+              String prayer = "";
+              for (int d = 0; d < 2 && prayer.isEmpty(); d++)
+                for (int i = 0; i < 5; i++) {
+                  long at = Rx.prayer(c, LocalDate.now().plusDays(d), i);
+                  if (at > now) { prayer = Rx.PRAYERS[i] + " " + clock(at); break; }
+                }
+              long best = Long.MAX_VALUE;
+              String task = "لا توجد مهمة قادمة";
+              for (Rx.Ev v : Rx.events(c))
+                if (!v.pray && v.base > now && v.base < best && !Rx.p(c).getBoolean(v.key, false)) {
+                  best = v.base;
+                  task = v.name + " " + clock(v.base);
+                }
+              RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget);
+              r.setTextViewText(R.id.w, "الصلاة الجاية: " + prayer + "\nالمهمة الجاية: " + task);
+              r.setOnClickPendingIntent(R.id.w, PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE));
+              AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, Wg.class), r);
+            }
+          }
+          EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -60,7 +107,7 @@ jobs:
             <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
             <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
             <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
-            <application android:label="رتّب يومك" android:icon="@drawable/icon" android:supportsRtl="true" android:theme="@android:style/Theme.Material.NoActionBar">
+            <application android:label="رتّب يومك" android:icon="@drawable/appicon" android:supportsRtl="true" android:theme="@android:style/Theme.Material.NoActionBar">
               <activity android:name=".Main" android:exported="true">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
@@ -69,6 +116,10 @@ jobs:
                   <action android:name="android.intent.action.BOOT_COMPLETED"/>
                   <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
                 </intent-filter>
+              </receiver>
+              <receiver android:name=".Wg" android:exported="false">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
               </receiver>
             </application>
           </manifest>
@@ -156,10 +207,21 @@ jobs:
                   if (v.base >= o.optLong("created")) list.add(v);
                 }
               }
+              for (Ev v : list) {
+                long z = s.getLong("snz_" + v.key, 0);
+                if (z > 0) v.base = z;
+              }
               return list;
             }
 
+            static boolean quiet(Context c, long at) {
+              int from = p(c).getInt("qf", 0), to = p(c).getInt("qt", 0);
+              LocalTime t = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalTime();
+              int m = t.getHour() * 60 + t.getMinute();
+              return from <= to ? m >= from && m < to : m >= from || m < to;
+            }
             static void schedule(Context c, long after) {
+              Wg.update(c);
               long best = Long.MAX_VALUE;
               for (Ev v : events(c)) {
                 if (p(c).getBoolean(v.key, false)) continue;
@@ -190,6 +252,12 @@ jobs:
 
             @Override public void onReceive(Context c, Intent in) {
               String act = in.getAction();
+              if ("snooze".equals(act)) {
+                p(c).edit().putLong("snz_" + in.getStringExtra("key"), System.currentTimeMillis() + 900000L).apply();
+                c.getSystemService(NotificationManager.class).cancel(in.getIntExtra("id", 0));
+                schedule(c, System.currentTimeMillis());
+                return;
+              }
               if ("done".equals(act)) { done(c, in.getStringExtra("key"), in.getIntExtra("id", 0)); return; }
               if (!"tick".equals(act)) { schedule(c, System.currentTimeMillis()); return; }
               long at = in.getLongExtra("at", 0);
@@ -203,6 +271,10 @@ jobs:
                 PendingIntent ok = PendingIntent.getBroadcast(c, v.id,
                     new Intent(c, Rx.class).setAction("done").putExtra("key", v.key).putExtra("id", v.id),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                if (!v.pray && quiet(c, at)) continue;
+                PendingIntent later = PendingIntent.getBroadcast(c, v.id,
+                    new Intent(c, Rx.class).setAction("snooze").putExtra("key", v.key).putExtra("id", v.id),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
                 nm.notify(v.id, new Notification.Builder(c, "r")
                     .setSmallIcon(R.drawable.icon)
@@ -210,6 +282,7 @@ jobs:
                     .setContentText(v.pray ? "حان وقت التذكير بالصلاة" : "قوم سوي هالشغلة")
                     .setContentIntent(open)
                     .addAction(new Notification.Action.Builder(null, v.pray ? "صليت" : "سويتها", ok).build())
+                    .addAction(new Notification.Action.Builder(null, "أجّلها ربع ساعة", later).build())
                     .build());
               }
               schedule(c, Math.max(at, System.currentTimeMillis()));
@@ -301,6 +374,7 @@ jobs:
               root.addView(text(DAYS[today.getDayOfWeek().getValue() - 1] + " " + today + "  •  "
                   + DateTimeFormatter.ofPattern("d MMMM y", ar).format(HijrahDate.from(today)), 14, Color.LTGRAY));
 
+              progress(root, today);
               LinearLayout list = new LinearLayout(this);
               list.setOrientation(LinearLayout.VERTICAL);
               SharedPreferences s = Rx.p(this);
@@ -343,8 +417,10 @@ jobs:
                   row(list, o.optString("name") + "   " + time(o.optInt("min")) + "\n" + d,
                       "done_" + o.optInt("id") + "_" + today, o.optInt("id"), "سويتها", v -> menu(index));
                 }
+                list.addView(button("⚡ مهام جاهزة", GOLD, v -> presets()));
                 list.addView(button("+ مهمة بقسم " + section, GREEN, v -> editTask(-1)));
               }
+              list.addView(button("🌙 ساعات الهدوء", Color.rgb(20,40,32), v -> quietDialog()));
               ScrollView sv = new ScrollView(this);
               sv.addView(list);
               root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -522,6 +598,57 @@ jobs:
             }
 
 
+            void progress(LinearLayout root, LocalDate today) {
+              SharedPreferences s = Rx.p(this);
+              int total = 5, done = 0;
+              for (int i = 1; i <= 5; i++) if (s.getBoolean("done_" + i + "_" + today, false)) done++;
+              JSONArray a = Rx.tasks(this);
+              for (int n = 0; n < a.length(); n++) {
+                JSONObject o = a.optJSONObject(n);
+                boolean mine = o.has("date") ? o.optString("date").equals(today.toString())
+                    : (o.optInt("days") & (1 << (today.getDayOfWeek().getValue() - 1))) != 0;
+                if (!mine) continue;
+                total++;
+                if (s.getBoolean("done_" + o.optInt("id") + "_" + today, false)) done++;
+              }
+              root.addView(text("إنجاز اليوم: " + done + " من " + total, 14, GOLD));
+              ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+              bar.setMax(total);
+              bar.setProgress(done);
+              root.addView(bar);
+            }
+
+            void quietDialog() {
+              SharedPreferences s = Rx.p(this);
+              new AlertDialog.Builder(this).setTitle("ساعات الهدوء (للمهام فقط)")
+                  .setPositiveButton("تحديد", (d, w) -> {
+                    Toast.makeText(this, "من أي ساعة؟", Toast.LENGTH_SHORT).show();
+                    new TimePickerDialog(this, (a, h1, m1) -> {
+                      Toast.makeText(this, "لأي ساعة؟", Toast.LENGTH_SHORT).show();
+                      new TimePickerDialog(this, (b, h2, m2) ->
+                          s.edit().putInt("qf", h1 * 60 + m1).putInt("qt", h2 * 60 + m2).apply(), 7, 0, false).show();
+                    }, 23, 0, false).show();
+                  })
+                  .setNegativeButton("إلغاء الهدوء", (d, w) -> s.edit().remove("qf").remove("qt").apply())
+                  .show();
+            }
+
+            void presets() {
+              String[] names = {"قرآن ربع ساعة", "برمجة ساعة", "تعلّم شي جديد نص ساعة", "حلقة مسلسل", "وقت فراغ"};
+              String[] secs = {"قرآن", "تعلّم", "تعلّم", "مسلسل", "فراغ"};
+              new AlertDialog.Builder(this).setTitle("اختار مهمة").setItems(names, (d, w) ->
+                  new TimePickerDialog(this, (tp, h, m) -> {
+                    try {
+                      int id = Rx.p(this).getInt("next", 100);
+                      JSONArray a = Rx.tasks(this);
+                      a.put(new JSONObject().put("id", id).put("sec", secs[w]).put("name", names[w])
+                          .put("min", h * 60 + m).put("days", 127).put("created", System.currentTimeMillis() - 60000));
+                      Rx.p(this).edit().putInt("next", id + 1).apply();
+                      section = secs[w];
+                      save(a);
+                    } catch (JSONException e) { throw new RuntimeException(e); }
+                  }, 18, 0, false).show()).show();
+            }
             void addSection() {
               EditText name = field("اسم القسم", "", InputType.TYPE_CLASS_TEXT);
               new AlertDialog.Builder(this).setTitle("قسم جديد").setView(name).setPositiveButton("إضافة", (d, w) -> {
